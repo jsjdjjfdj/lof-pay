@@ -9,8 +9,10 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const distPath = path.resolve(__dirname, 'dist');
+const indexHtmlPath = path.resolve(distPath, 'index.html');
 const isProduction =
-  process.env.NODE_ENV === 'production' || Boolean(process.env.K_SERVICE);
+  process.env.NODE_ENV !== 'development' && fs.existsSync(indexHtmlPath);
 
 // Ensure uploads folder exists
 const uploadsDir = path.resolve(__dirname, 'uploads');
@@ -107,8 +109,6 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    const indexHtmlPath = path.resolve(distPath, 'index.html');
     app.use(express.static(distPath));
     app.use((req, res, next) => {
       if (req.method !== 'GET') {
